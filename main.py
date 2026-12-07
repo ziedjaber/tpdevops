@@ -3,7 +3,7 @@
 import socket
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-
+import os
 app = FastAPI()
 
 
@@ -146,3 +146,10 @@ def remove_item(item_id: int):
         "deleted_item": deleted_item,
         "developer": "Dev1",
     }
+INSTANCE_ID = os.getenv("INSTANCE_ID", "local")
+
+
+@app.get("/health")
+def health():
+    """Vérifie l'état de l'API et l'identifiant d'instance."""
+    return {"status": "healthy", "instance": INSTANCE_ID}
