@@ -3,6 +3,8 @@ services:
     build: .
     environment:
       INSTANCE_ID: app1
+    ports:
+      - "8001:8000"
     expose:
       - "8000"
     ports:
@@ -14,6 +16,8 @@ services:
     build: .
     environment:
       INSTANCE_ID: app2
+    ports:
+      - "8002:8000"
     expose:
       - "8000"
     ports:
@@ -34,6 +38,7 @@ services:
       - devops_net
 
   locust:
+<<<<<<< HEAD
     image: locustio/locust:2.48.0
     volumes:
       - ./locust:/mnt/locust
@@ -78,6 +83,16 @@ services:
       - "3000:3000"
     depends_on:
       - prometheus
+=======
+    image: locustio/locust
+    ports:
+      - "8089:8089"
+    volumes:
+      - ./locust:/mnt/locust:ro
+    command: -f /mnt/locust/locustfile.py --host http://nginx
+    depends_on:
+      - nginx
+>>>>>>> origin/feature/locust-load-testing
     networks:
       - devops_net
 
