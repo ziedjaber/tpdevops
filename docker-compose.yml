@@ -5,6 +5,8 @@ services:
       INSTANCE_ID: app1
     expose:
       - "8000"
+    ports:
+      - "8001:8000"
     networks:
       - devops_net
 
@@ -14,6 +16,8 @@ services:
       INSTANCE_ID: app2
     expose:
       - "8000"
+    ports:
+      - "8002:8000"
     networks:
       - devops_net
 
@@ -26,6 +30,54 @@ services:
     depends_on:
       - app1
       - app2
+    networks:
+      - devops_net
+
+  locust:
+    image: locustio/locust:2.48.0
+    volumes:
+      - ./locust:/mnt/locust
+    command: -f /mnt/locust/locustfile.py
+    ports:
+      - "8089:8089"
+    depends_on:
+      - nginx
+    networks:
+      - devops_net
+
+  nginx-exporter:
+    image: nginx/nginx-prometheus-exporter:latest
+    command:
+      - "--nginx.scrape-uri=http://nginx/stub_status"
+    ports:
+      - "9113:9113"
+    depends_on:
+      - nginx
+    networks:
+      - devops_net
+
+  prometheus:
+    image: prom/prometheus:latest
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    depends_on:
+      - app1
+      - app2
+      - nginx-exporter
+    networks:
+      - devops_net
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
     networks:
       - devops_net
 

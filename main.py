@@ -1,10 +1,13 @@
 """API FastAPI pour les opérations arithmétiques et la gestion d'items."""
 
+import os
 import socket
 from fastapi import FastAPI, HTTPException
+from prometheus_fastapi_instrumentator import Instrumentator
 from pydantic import BaseModel
-import os
+
 app = FastAPI()
+Instrumentator().instrument(app).expose(app)
 
 
 @app.get("/")
@@ -146,6 +149,8 @@ def remove_item(item_id: int):
         "deleted_item": deleted_item,
         "developer": "Dev1",
     }
+
+
 INSTANCE_ID = os.getenv("INSTANCE_ID", "local")
 
 
